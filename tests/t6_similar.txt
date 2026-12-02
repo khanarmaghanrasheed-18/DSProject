@@ -1,0 +1,26 @@
+new a.txt
+open a.txt
+as x add "Preheat the oven to 180 degrees."
+save
+new b.txt
+open b.txt
+as x add "Preheat the oven to 180 degrees."
+as x add "Mix the flour and the eggs."
+as x add "Pour the batter into the tin and bake for twenty minutes."
+save
+fork b.txt c.txt
+open c.txt
+as y edit 2 "Mix sugar with butter."
+save
+new d.txt
+open d.txt
+as z add "totally different words here now"
+save
+similar 3 50
+similar 3
+similar 3 101
+similar 1 0
+fptest bloom 640 7 64
+fptest bloom 320 7 64
+fptest bloom 1280 7 64
+fptest counting 64 3 40

@@ -1,0 +1,81 @@
+mkdir university
+cd university
+mkdir assignments
+new notes.txt
+new notes.txt
+cd assignments
+new draft.txt
+cd ..
+pwd
+new notes@home.txt
+cd missing
+cd notes.txt
+open assignments
+new
+cd /
+cd ..
+as alice add "Hi."
+frobnicate
+as bob-1 add "x"
+cd university
+open notes.txt
+as alice add "Buy milk."
+as bob add "Call mom."
+as carol add "Read chapter 4."
+save
+cd ..
+cd university
+star notes.txt
+star notes.txt
+props notes.txt
+props assignments
+star assignments
+new report.md
+new data.csv
+new todo.txt
+new ideas.txt
+ls
+ls size desc
+ls ext asc
+ls name desc
+unstar notes.txt
+unstar notes.txt
+cd assignments
+rm draft.txt
+cd ..
+rm assignments
+bin
+restore 1
+restore 7
+bin
+emptybin
+bin
+mkdir assignments
+cd assignments
+mkdir project
+cd project
+mkdir final
+cd final
+new draft.txt
+open draft.txt
+cd /
+mkdir a_long_name_of_exactly_32_chars_
+cd a_long_name_of_exactly_32_chars_
+open notes.txt
+as bob insert 4 "Last."
+as bob insert 6 "Oops."
+as bob delete 9
+as bob edit 1 "C:\temp and She said \"hi\"."
+as bob edit 1 "no close
+as bob edit 1 noquote
+show
+authors
+discard
+discard
+open /university/notes.txt
+as alice add "Pay rent."
+cd assignments
+cd ..
+open notes.txt
+show
+discard

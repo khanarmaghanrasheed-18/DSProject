@@ -1,0 +1,102 @@
+mkdir food
+cd food
+new breakfast.txt
+new recipes.txt
+new shopping.txt
+new market.txt
+new dessert.txt
+new notes.txt
+open breakfast.txt
+as a add "Go to [[recipes.txt]]."
+save
+open recipes.txt
+as a add "See [[breakfast.txt]] and [[shopping.txt]]."
+as a insert 1 "Title"
+as a insert 4 "Last."
+as a insert 6 "Oops."
+as a delete 9
+as b edit 1 "C:\temp and She said \"hi\"."
+as b edit 1 "no close
+as b edit 1 noquote
+show
+save
+open shopping.txt
+as a add "[[market.txt]]"
+save
+open dessert.txt
+as a add "Try [[recipes.txt]] or [[recipes.txt]]."
+save
+open notes.txt
+as a add "[[ghost.txt]] [[/food/market.txt]] [[my notes]] [[../x.txt]] [recipes.txt]"
+save
+open recipes.txt
+backlinks
+related 2
+show
+broken
+orphans
+open dessert.txt
+as a edit 1 "Try [[recipes.txt]]."
+save
+open recipes.txt
+backlinks
+open dessert.txt
+as a delete 1
+save
+open recipes.txt
+backlinks
+new ghost.txt
+broken
+open ghost.txt
+backlinks
+rm market.txt
+broken
+restore 1
+broken
+check on
+new starters.txt
+new sauces.txt
+new menu.txt
+new lunch.txt
+open sauces.txt
+as carol add "Mint chutney."
+save
+open starters.txt
+as bob add "Soup of the day."
+as bob embed sauces.txt
+save
+open menu.txt
+as alice add "Today's menu:"
+as alice embed starters.txt
+as bob add "Dessert: ice cream."
+save
+open sauces.txt
+as carol embed menu.txt
+as carol embed sauces.txt
+open lunch.txt
+as carol embed sauces.txt
+open sauces.txt
+as carol add "{{embed:menu.txt}}"
+save
+discard
+open menu.txt
+show
+block spam
+as bob add "Buy SPAM, eggs and milk."
+as bob add "SPAM-free spammer spam2"
+show
+block scam
+block Spam!
+block spam
+unblock hello
+blocked
+unblock spam
+blocked
+rm sauces.txt
+open menu.txt
+show
+restore 2
+show
+search mint
+search spam
+check off

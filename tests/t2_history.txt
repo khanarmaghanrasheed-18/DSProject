@@ -1,0 +1,35 @@
+new recipes.txt
+open recipes.txt
+as alice add "Pancakes need eggs and flour."
+as bob add "Serve with honey."
+as alice add "Cook five minutes per side."
+save
+fork recipes.txt vegan.txt
+open vegan.txt
+as carol edit 2 "Serve with maple syrup."
+as carol insert 4 "Top with berries."
+save
+open recipes.txt
+as alice add "Best served warm."
+save
+log
+view c2
+view c3
+common recipes.txt vegan.txt
+new notes.txt
+search honey
+search pan*
+search s*
+search bad-term
+merge vegan.txt into recipes.txt
+log
+show
+open vegan.txt
+merge recipes.txt into vegan.txt
+show
+merge recipes.txt into vegan.txt
+common notes.txt vegan.txt
+merge notes.txt into vegan.txt
+check on
+show
+check off

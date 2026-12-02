@@ -1,0 +1,58 @@
+# Example B
+new recipes.txt
+open recipes.txt
+as alice add "Pancakes need eggs and flour."
+as bob add "Serve with honey."
+as alice add "Cook five minutes per side."
+save
+fork recipes.txt vegan.txt
+open vegan.txt
+as carol edit 1 "Pancakes need flax and flour."
+as carol delete 3
+save
+open recipes.txt
+as alice edit 1 "Pancakes need eggs, flour and milk."
+as alice edit 3 "Cook four minutes per side."
+save
+merge vegan.txt into recipes.txt
+maybe
+take
+keep
+show
+log
+# Example C, take and keep variants
+mkdir c
+cd c
+new r.txt
+open r.txt
+as alice add "Pancakes need eggs and flour."
+as bob add "Serve with honey."
+as alice add "Cook five minutes per side."
+save
+fork r.txt v.txt
+fork r.txt w.txt
+open v.txt
+as carol edit 2 "Serve with maple syrup."
+as carol insert 3 "Add vanilla."
+save
+open r.txt
+as alice delete 2
+save
+fork r.txt r2.txt
+merge v.txt into r.txt
+take
+show
+merge v.txt into r2.txt
+keep
+open r2.txt
+show
+# abort at prompt and at end of script
+open w.txt
+as alice edit 1 "Changed."
+save
+open v.txt
+as carol edit 1 "Other."
+save
+merge v.txt into w.txt
+abort
+merge v.txt into w.txt
