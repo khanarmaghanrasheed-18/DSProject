@@ -342,7 +342,7 @@ void BPlusTree::purgeFiles(const IdSet& files) {
     for (int i = 0; i < emptyKeys.size(); i++) eraseKey(emptyKeys[i]);
 }
 
-void BPlusTree::copyFile(u64 src, u64 dst) {
+void BPlusTree::copyFile(unsigned long long src, unsigned long long dst) {
     for (BNode* x = firstLeaf(); x; x = x->next) {
         for (int i = 0; i < x->n; i++) {
             PostingList& L = *x->lists[i];

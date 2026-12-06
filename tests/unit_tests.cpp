@@ -1,6 +1,6 @@
 // unit_tests.cpp - unit tests for the hand-written foundations, checked
 // against the worked examples of the specification.
-// Build: see the Makefile (target "unit").
+// Build: g++ -std=c++17 -Wall -Wextra -O2 tests/unit_tests.cpp src/bptree.cpp -o unit_tests
 #include <iostream>
 #include <string>
 #include "../src/avl.h"
@@ -53,8 +53,8 @@ static void testStack() {
 static void testHashMap() {
     expect(hashId(1) == 2654435761u && hashId(9) == 2415085369u && hashId(10) == 774553834u,
            "integer hash values from the example");
-    HashMap<u64, int, IdHash> m;
-    u64 ids[6] = {1, 2, 3, 4, 5, 9};
+    HashMap<unsigned long long, int, IdHash> m;
+    unsigned long long ids[6] = {1, 2, 3, 4, 5, 9};
     for (int i = 0; i < 6; i++) m.put(ids[i], (int)ids[i]);
     expect(m.buckets() == 8, "6 entries / 8 buckets = 0.75: no rehash");
     m.put(10, 10);  // 7 / 8 > 0.75
@@ -125,22 +125,22 @@ static void testAvl() {
     std::string n, d;
     expect(u.tree.verify(n, d), "tree valid after double rotation");
     TextState w;  // erase with a single rotation: lines A..E, delete E
-    for (u64 i = 1; i <= 5; i++) w.insertAfterId(i, i - 1, std::string(1, (char)('A' + i - 1)), "x");
+    for (unsigned long long i = 1; i <= 5; i++) w.insertAfterId(i, i - 1, std::string(1, (char)('A' + i - 1)), "x");
     w.erase(5);
     expect(w.tree.verify(n, d) && w.lines() == 4 && w.tree.select(4)->id == 4, "erase rebalances");
     // erase a node with two children, many random operations
     TextState r;
-    u64 next = 1, state = 7;
+    unsigned long long next = 1, state = 7;
     bool ok = true;
     for (int step = 0; step < 4000 && ok; step++) {
         state = (state * 1103515245ULL + 12345ULL) % 2147483648ULL;
         int lines = r.lines();
         if (lines == 0 || state % 3 != 0) {
-            int pos = (int)(state % (u64)(lines + 1));
+            int pos = (int)(state % (unsigned long long)(lines + 1));
             LineNode* anchor = pos == 0 ? nullptr : r.tree.select(pos);
             r.insertAfterNode(next++, anchor, "t", "x");
         } else {
-            LineNode* x = r.tree.select(1 + (int)(state % (u64)lines));
+            LineNode* x = r.tree.select(1 + (int)(state % (unsigned long long)lines));
             r.erase(x->id);
         }
         ok = r.tree.verify(n, d);
@@ -155,7 +155,7 @@ static void testBPlus() {
     BPlusTree b(3);
     const char* keys[] = {"eggs", "flour", "honey", "milk", "nuts"};
     for (int i = 0; i < 5; i++) {
-        Posting p = {1, (u64)i + 1};
+        Posting p = {1, (unsigned long long)i + 1};
         b.add(keys[i], p);
     }
     expect(b.describe() == "[honey] | [flour] [milk] | [eggs] [flour] [honey] [milk nuts]",
@@ -180,7 +180,7 @@ static void testBPlus() {
     expect(out.size() == 1, "prefix scan");
     // stress: many adds and removes with order 3
     BPlusTree s(3);
-    u64 state = 3;
+    unsigned long long state = 3;
     bool ok = true;
     for (int i = 0; i < 6000 && ok; i++) {
         state = (state * 1103515245ULL + 12345ULL) % 2147483648ULL;

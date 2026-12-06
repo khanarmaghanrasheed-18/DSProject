@@ -13,9 +13,9 @@ const int MAX_DOCS = 50;
 const int MAX_LINES = 5000;
 const int MAX_TEXT = 200;
 const int BREADCRUMB_W = 40;
-const u64 COMMIT_BLOOM_BITS = 4096 * 8;  // 4 KB
+const unsigned long long COMMIT_BLOOM_BITS = 4096 * 8;  // 4 KB
 const int COMMIT_BLOOM_K = 3;
-const u64 BLOCK_M = 1024;
+const unsigned long long BLOCK_M = 1024;
 const int BLOCK_K = 3;
 const int SHINGLE_W = 3;
 
@@ -27,8 +27,8 @@ enum OpType { OP_INSERT, OP_DELETE, OP_EDIT };
 //   EditLine(line, oldText, newText, oldAuthor, author)
 struct Op {
     OpType type;
-    u64 line;
-    u64 anchor;
+    unsigned long long line;
+    unsigned long long anchor;
     std::string oldText;
     std::string newText;
     std::string oldAuthor;
@@ -36,16 +36,16 @@ struct Op {
 };
 
 struct Commit {
-    u64 id;
+    unsigned long long id;
     Commit* p1;
     Commit* p2;  // non-null only for merge commits
-    u64 tick;
+    unsigned long long tick;
     int depth;
     RingQueue<Op> ops;
     Bloom* bloom;
     int refs;  // child commits + document heads pointing here
-    u64 stampA;
-    u64 stampB;
+    unsigned long long stampA;
+    unsigned long long stampB;
 };
 
 struct Doc;
@@ -60,12 +60,12 @@ struct Node {
 };
 
 struct Doc {
-    u64 fileId;
+    unsigned long long fileId;
     Node* node;
     TextState text;           // working text
     RingQueue<Op> staged;     // staged ops
     Commit* head;
-    u64 modTick;
+    unsigned long long modTick;
     bool starred;
     bool binned;
 };
@@ -103,16 +103,16 @@ public:
 
 private:
     // --- state
-    u64 tick;
-    u64 nextFile, nextCommit, nextLine, stampCounter;
+    unsigned long long tick;
+    unsigned long long nextFile, nextCommit, nextLine, stampCounter;
     int nextBin;
     Node* root;
     Node* cwd;
     Doc* cur;
     HashMap<std::string, Node*, StrHash> paths;  // absolute path -> node (path table)
-    HashMap<u64, Doc*, IdHash> files;            // FileID -> document
+    HashMap<unsigned long long, Doc*, IdHash> files;            // FileID -> document
     DynArray<Doc*> docs;                         // all documents (incl. binned), FileID order
-    HashMap<u64, Commit*, IdHash> commits;       // CommitID -> commit
+    HashMap<unsigned long long, Commit*, IdHash> commits;       // CommitID -> commit
     DynArray<BinItem> bin;
     BPlusTree* index;
     DocGraph links;
@@ -129,7 +129,7 @@ private:
     int runDepth;
     // fuzz support
     bool fuzzMode;
-    u64 fuzzState;
+    unsigned long long fuzzState;
     std::ostream* fuzzFile;
 
     // --- core helpers
@@ -152,7 +152,7 @@ private:
     void unregisterSubtree(Node* n);
     void collectDocs(Node* n, DynArray<Doc*>& out) const;
     int docCountIn(Node* n) const;
-    u64 liveDocAt(const std::string& absPath) const;
+    unsigned long long liveDocAt(const std::string& absPath) const;
     std::string uniqueName(Node* folder, const std::string& name) const;
 
     // --- commits
@@ -173,7 +173,7 @@ private:
     void replayChain(Commit* head, TextState& t);
     void savedText(Doc* d, TextState& t);
     void stageOp(const Op& op);
-    void warnBlocked(TextState& t, u64 lineId, const std::string& text);
+    void warnBlocked(TextState& t, unsigned long long lineId, const std::string& text);
     bool isBlockedToken(const std::string& tok, bool count);
     int blockedLines(Doc* d);
     long docSize(Doc* d) const;
@@ -182,13 +182,13 @@ private:
     void scanRefs(const std::string& text, const std::string& folder, DynArray<RefTok>& out) const;
     static void addDeltas(DynArray<RefDelta>& acc, const DynArray<RefTok>& refs, int sign);
     void opDeltas(Doc* d, const Op& op, DynArray<RefDelta>& acc);
-    void applyRefDelta(DocGraph& g, u64 src, const RefDelta& rd);
-    void resolvePending(const std::string& absPath, u64 file);
+    void applyRefDelta(DocGraph& g, unsigned long long src, const RefDelta& rd);
+    void resolvePending(const std::string& absPath, unsigned long long file);
     void unresolveDoc(Doc* d);
     bool updateDerived(Doc* d, const RingQueue<Op>& ops, std::string& cycle);
     void indexOp(Doc* d, const Op& op);
     void addTokensToBloom(Bloom* b, const Op& op);
-    std::string cycleString(const DynArray<u64>& cyc) const;
+    std::string cycleString(const DynArray<unsigned long long>& cyc) const;
     void rescanDocRefs(Doc* d);
 
     // --- merge input
@@ -209,7 +209,7 @@ private:
     void cmdEmptyBin();
     void cmdAs(const std::string& rest);
     void cmdShow();
-    void showLines(Doc* d, int depth, DynArray<u64>& expanding);
+    void showLines(Doc* d, int depth, DynArray<unsigned long long>& expanding);
     void cmdAuthors();
     void cmdSave();
     void cmdDiscard();
@@ -234,8 +234,8 @@ private:
 
     // --- testing tools
     bool checkInvariants(std::string& name, std::string& detail);
-    u64 fuzzNext();
-    int fuzzRange(int n) { return (int)(fuzzNext() % (u64)n); }
+    unsigned long long fuzzNext();
+    int fuzzRange(int n) { return (int)(fuzzNext() % (unsigned long long)n); }
     std::string fuzzCommand();
     std::string fuzzText();
 };

@@ -9,8 +9,8 @@
 const int BPTREE_ORDER = 4;
 
 struct Posting {
-    u64 file;
-    u64 line;
+    unsigned long long file;
+    unsigned long long line;
 };
 inline bool postingLess(const Posting& a, const Posting& b) {
     return a.file < b.file || (a.file == b.file && a.line < b.line);
@@ -48,7 +48,7 @@ public:
     void purgeFiles(const IdSet& files);
     // Copies the postings of file src to file dst (fork). dst must be larger
     // than every FileID already present so lists stay sorted.
-    void copyFile(u64 src, u64 dst);
+    void copyFile(unsigned long long src, unsigned long long dst);
     long totalPostings() const;
     int keyCount() const;
     BNode* firstLeaf() const;

@@ -50,7 +50,7 @@ void Engine::freeAll() {
     files.clear();
     // Any commit left over would be a reference-count bug; free defensively.
     DynArray<Commit*> left;
-    commits.each([&](const u64&, Commit*& c) { left.push(c); });
+    commits.each([&](const unsigned long long&, Commit*& c) { left.push(c); });
     for (int i = 0; i < left.size(); i++) {
         delete left[i]->bloom;
         delete left[i];
@@ -88,12 +88,19 @@ void Engine::runStream(std::istream& in, bool echo, bool prompt) {
     curIn = &in;
     curEcho = echo;
     std::string line;
+    bool firstLine = true;
     while (!exitRequested && !stopped) {
         if (prompt) *out << promptText() << "$ " << std::flush;
         if (!std::getline(in, line)) {
             if (prompt) *out << "\n";
             break;
         }
+        // A file saved by some Windows editors starts with a UTF-8 byte order
+        // mark (EF BB BF); it is not part of the first command.
+        if (firstLine && line.size() >= 3 && (unsigned char)line[0] == 0xEF && (unsigned char)line[1] == 0xBB &&
+            (unsigned char)line[2] == 0xBF)
+            line = line.substr(3);
+        firstLine = false;
         std::string t = trim(line);
         if (t.empty() || t[0] == '#') continue;  // skipped silently, no tick
         if (echo) *out << promptText() << "$ " << t << "\n";
@@ -371,7 +378,7 @@ int Engine::docCountIn(Node* n) const {
 }
 
 // FileID of the live document at an absolute path, or 0.
-u64 Engine::liveDocAt(const std::string& absPath) const {
+unsigned long long Engine::liveDocAt(const std::string& absPath) const {
     Node** n = paths.find(absPath);
     if (!n || (*n)->folder || !(*n)->doc || (*n)->doc->binned) return 0;
     return (*n)->doc->fileId;
@@ -436,12 +443,12 @@ void Engine::setHead(Doc* d, Commit* c) {
 
 // Stamps every ancestor (through all parents) of head with a fresh stamp.
 void Engine::stampAncestors(Commit* head, bool first, DynArray<Commit*>* list) {
-    u64 s = ++stampCounter;
+    unsigned long long s = ++stampCounter;
     Stack<Commit*> st;
     st.push(head);
     while (!st.empty()) {
         Commit* c = st.pop();
-        u64& mark = first ? c->stampA : c->stampB;
+        unsigned long long& mark = first ? c->stampA : c->stampB;
         if (mark == s) continue;
         mark = s;
         if (list) list->push(c);
@@ -455,9 +462,9 @@ void Engine::stampAncestors(Commit* head, bool first, DynArray<Commit*>* list) {
 Commit* Engine::findLCA(Commit* a, Commit* b) {
     DynArray<Commit*> la, lb;
     stampAncestors(a, true, &la);
-    u64 sa = stampCounter;
+    unsigned long long sa = stampCounter;
     stampAncestors(b, false, &lb);
-    u64 sb = stampCounter;
+    unsigned long long sb = stampCounter;
     Commit* best = nullptr;
     for (int i = 0; i < lb.size(); i++) {
         Commit* c = lb[i];
@@ -576,7 +583,7 @@ bool Engine::isBlockedToken(const std::string& tok, bool count) {
     return blockSet.has(tok);
 }
 
-void Engine::warnBlocked(TextState& t, u64 lineId, const std::string& text) {
+void Engine::warnBlocked(TextState& t, unsigned long long lineId, const std::string& text) {
     DynArray<std::string> toks, warned;
     tokenize(text, toks);
     for (int i = 0; i < toks.size(); i++) {
@@ -675,15 +682,15 @@ void Engine::opDeltas(Doc* d, const Op& op, DynArray<RefDelta>& acc) {
     addDeltas(acc, oldR, -1);
 }
 
-void Engine::applyRefDelta(DocGraph& g, u64 src, const RefDelta& rd) {
+void Engine::applyRefDelta(DocGraph& g, unsigned long long src, const RefDelta& rd) {
     if (rd.delta == 0) return;
-    u64 t = liveDocAt(rd.path);
+    unsigned long long t = liveDocAt(rd.path);
     if (t) g.bumpEdge(src, t, rd.delta);
     else g.bumpUnresolved(src, rd.path, rd.delta);
 }
 
 // A document appeared at absPath: matching unresolved entries become edges.
-void Engine::resolvePending(const std::string& absPath, u64 file) {
+void Engine::resolvePending(const std::string& absPath, unsigned long long file) {
     DocGraph* gs[2] = {&links, &embeds};
     for (int g = 0; g < 2; g++) {
         DocGraph& G = *gs[g];
@@ -692,7 +699,7 @@ void Engine::resolvePending(const std::string& absPath, u64 file) {
             for (int j = 0; j < v->unres.size(); j++)
                 if (v->unres[j].path == absPath) {
                     int cnt = v->unres[j].count;
-                    u64 src = v->file;
+                    unsigned long long src = v->file;
                     v->unres.removeAt(j);
                     G.bumpEdge(src, file, cnt);
                     break;
@@ -731,7 +738,7 @@ void Engine::rescanDocRefs(Doc* d) {
     }
 }
 
-std::string Engine::cycleString(const DynArray<u64>& cyc) const {
+std::string Engine::cycleString(const DynArray<unsigned long long>& cyc) const {
     std::string s;
     for (int i = 0; i < cyc.size(); i++) {
         Doc** d = files.find(cyc[i]);
@@ -783,15 +790,15 @@ bool Engine::updateDerived(Doc* d, const RingQueue<Op>& ops, std::string& cycle)
             for (int i = 0; i < acc.size(); i++) {
                 if (!acc[i].embed) continue;
                 if ((pass == 0) != (acc[i].delta > 0)) continue;
-                u64 t = liveDocAt(acc[i].path);
+                unsigned long long t = liveDocAt(acc[i].path);
                 if (t && acc[i].delta > 0 && trial.edgeCount(d->fileId, t) == 0) {
                     // a new edge u -> v: rejected if v can already reach u
-                    DynArray<u64> path;
+                    DynArray<unsigned long long> path;
                     if (trial.findPath(t, d->fileId, path)) {
                         path.push(t);
                         cycle = cycleString(path);
                         if (t == d->fileId) {
-                            DynArray<u64> self;
+                            DynArray<unsigned long long> self;
                             self.push(t);
                             self.push(t);
                             cycle = cycleString(self);
@@ -904,14 +911,14 @@ void Engine::cmdAs(const std::string& restIn) {
         Doc* target = resolveDoc(w[2], true);
         if (!target) return;
         if (target == cur) {
-            DynArray<u64> c;
+            DynArray<unsigned long long> c;
             c.push(cur->fileId);
             c.push(cur->fileId);
             err("embed rejected, it would create a cycle");
             *out << "  " << cycleString(c) << "\n";
             return;
         }
-        DynArray<u64> path;
+        DynArray<unsigned long long> path;
         if (embeds.findPath(target->fileId, cur->fileId, path)) {
             path.push(target->fileId);
             err("embed rejected, it would create a cycle");

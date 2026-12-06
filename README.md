@@ -10,12 +10,7 @@ A collaborative document explorer with version control. It's written in C++17 wi
 
 ## Build
 
-```
-make            # builds ./papertrail  (g++ -std=c++17 -Wall -Wextra -O2)
-make unit       # builds ./unit_tests  (unit tests of the foundations)
-```
-
-You can also build without make:
+From the project folder (the one containing `src/`):
 
 ```
 g++ -std=c++17 -Wall -Wextra -O2 src/*.cpp -o papertrail

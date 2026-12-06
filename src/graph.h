@@ -6,7 +6,7 @@
 #include "ds.h"
 
 struct Edge {
-    u64 other;
+    unsigned long long other;
     int count;
 };
 struct Unresolved {
@@ -14,7 +14,7 @@ struct Unresolved {
     int count;
 };
 struct Vertex {
-    u64 file;
+    unsigned long long file;
     DynArray<Edge> out;
     DynArray<Edge> in;
     DynArray<Unresolved> unres;
@@ -23,7 +23,7 @@ struct Vertex {
 class DocGraph {
 public:
     DynArray<Vertex*> verts;  // in creation order
-    HashMap<u64, Vertex*, IdHash> byFile;
+    HashMap<unsigned long long, Vertex*, IdHash> byFile;
 
     DocGraph() {}
     DocGraph(const DocGraph&) = delete;
@@ -35,11 +35,11 @@ public:
         verts.clear();
         byFile.clear();
     }
-    Vertex* get(u64 f) const {
+    Vertex* get(unsigned long long f) const {
         Vertex** v = byFile.find(f);
         return v ? *v : nullptr;
     }
-    Vertex* addVertex(u64 f) {
+    Vertex* addVertex(unsigned long long f) {
         Vertex* v = get(f);
         if (v) return v;
         v = new Vertex;
@@ -68,12 +68,12 @@ public:
         byFile.swapWith(o.byFile);
     }
 
-    static int findEdge(const DynArray<Edge>& a, u64 other) {
+    static int findEdge(const DynArray<Edge>& a, unsigned long long other) {
         for (int i = 0; i < a.size(); i++)
             if (a[i].other == other) return i;
         return -1;
     }
-    int edgeCount(u64 src, u64 dst) const {
+    int edgeCount(unsigned long long src, unsigned long long dst) const {
         Vertex* v = get(src);
         if (!v) return 0;
         int i = findEdge(v->out, dst);
@@ -81,13 +81,13 @@ public:
     }
     // Adds delta to the edge src -> dst. The edge is created when it first
     // appears and removed when its count reaches 0.
-    void bumpEdge(u64 src, u64 dst, int delta) {
+    void bumpEdge(unsigned long long src, unsigned long long dst, int delta) {
         Vertex* a = addVertex(src);
         Vertex* b = addVertex(dst);
         bumpList(a->out, dst, delta);
         bumpList(b->in, src, delta);
     }
-    void bumpUnresolved(u64 src, const std::string& path, int delta) {
+    void bumpUnresolved(unsigned long long src, const std::string& path, int delta) {
         Vertex* a = addVertex(src);
         for (int i = 0; i < a->unres.size(); i++)
             if (a->unres[i].path == path) {
@@ -101,7 +101,7 @@ public:
         }
     }
     // Removes a vertex and every edge touching it.
-    void removeVertex(u64 f) {
+    void removeVertex(unsigned long long f) {
         Vertex* v = get(f);
         if (!v) return;
         for (int i = 0; i < v->out.size(); i++) {
@@ -129,22 +129,22 @@ public:
 
     // Iterative DFS with an explicit stack from `from` looking for `target`.
     // On success fills path with the vertices from `from` to `target`.
-    bool findPath(u64 from, u64 target, DynArray<u64>& path) const {
+    bool findPath(unsigned long long from, unsigned long long target, DynArray<unsigned long long>& path) const {
         path.clear();
         IdSet visited;
-        Stack<u64> vs;
+        Stack<unsigned long long> vs;
         Stack<int> idx;  // next outgoing edge to try for the vertex on the stack
         vs.push(from);
         idx.push(0);
         visited.put(from, 1);
-        DynArray<u64> cur;  // current DFS path
+        DynArray<unsigned long long> cur;  // current DFS path
         cur.push(from);
         if (from == target) {
             path = cur;
             return true;
         }
         while (!vs.empty()) {
-            u64 u = vs.top();
+            unsigned long long u = vs.top();
             int& i = idx.top();
             Vertex* v = get(u);
             if (!v || i >= v->out.size()) {
@@ -153,7 +153,7 @@ public:
                 cur.pop();
                 continue;
             }
-            u64 w = v->out[i].other;
+            unsigned long long w = v->out[i].other;
             i++;
             if (w == target) {
                 cur.push(w);
@@ -172,20 +172,20 @@ public:
 
     // Finds any cycle (iterative DFS with colours). Fills cycle with the
     // vertices of the cycle, first vertex repeated at the end.
-    bool findCycle(DynArray<u64>& cycle) const {
+    bool findCycle(DynArray<unsigned long long>& cycle) const {
         IdSet color;  // 1 = on stack, 2 = done
         for (int s = 0; s < verts.size(); s++) {
-            u64 start = verts[s]->file;
+            unsigned long long start = verts[s]->file;
             if (color.has(start)) continue;
-            Stack<u64> vs;
+            Stack<unsigned long long> vs;
             Stack<int> idx;
-            DynArray<u64> cur;
+            DynArray<unsigned long long> cur;
             vs.push(start);
             idx.push(0);
             cur.push(start);
             color.put(start, 1);
             while (!vs.empty()) {
-                u64 u = vs.top();
+                unsigned long long u = vs.top();
                 int& i = idx.top();
                 Vertex* v = get(u);
                 if (!v || i >= v->out.size()) {
@@ -195,7 +195,7 @@ public:
                     cur.pop();
                     continue;
                 }
-                u64 w = v->out[i].other;
+                unsigned long long w = v->out[i].other;
                 i++;
                 int* c = color.find(w);
                 if (c && *c == 1) {
@@ -218,7 +218,7 @@ public:
     }
 
 private:
-    static void bumpList(DynArray<Edge>& a, u64 other, int delta) {
+    static void bumpList(DynArray<Edge>& a, unsigned long long other, int delta) {
         int i = findEdge(a, other);
         if (i < 0) {
             if (delta > 0) {

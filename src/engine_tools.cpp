@@ -62,7 +62,7 @@ void Engine::cmdSimilar(const DynArray<std::string>& a) {
             std::string sh = toks[t] + " " + toks[t + 1] + " " + toks[t + 2];
             if (s->exact.put(sh, 1)) s->list.push(sh);
         }
-        s->bloom = new Bloom((u64)s->list.size() * 10, 7);  // m = 10n, k = 7
+        s->bloom = new Bloom((unsigned long long)s->list.size() * 10, 7);  // m = 10n, k = 7
         for (int t = 0; t < s->list.size(); t++) s->bloom->add(s->list[t]);
         ds.push(s);
     }
@@ -156,14 +156,14 @@ void Engine::cmdFptest(const DynArray<std::string>& a) {
         return;
     }
     long hits = 0;
-    u64 sat = 0;
+    unsigned long long sat = 0;
     if (!counting) {
-        Bloom b((u64)m, (int)k);
+        Bloom b((unsigned long long)m, (int)k);
         for (long i = 0; i < n; i++) b.add("w" + std::to_string(i));
         for (long i = 0; i < 10000; i++)
             if (b.has("x" + std::to_string(i))) hits++;
     } else {
-        CountingBloom b((u64)m, (int)k);
+        CountingBloom b((unsigned long long)m, (int)k);
         for (long i = 0; i < n; i++) b.add("w" + std::to_string(i));
         for (long i = 0; i < 10000; i++)
             if (b.mayContain("x" + std::to_string(i))) hits++;
@@ -249,7 +249,7 @@ bool Engine::checkInvariants(std::string& name, std::string& detail) {
     // Commit DAG: depths (which also rules out cycles), reference counts, heads.
     IdSet refsExpected;
     bool bad = false;
-    commits.each([&](const u64&, Commit*& c) {
+    commits.each([&](const unsigned long long&, Commit*& c) {
         if (!refsExpected.has(c->id)) refsExpected.put(c->id, 0);
         Commit* ps[2] = {c->p1, c->p2};
         int dp = -1;
@@ -281,7 +281,7 @@ bool Engine::checkInvariants(std::string& name, std::string& detail) {
         }
         (*refsExpected.find(docs[i]->head->id))++;
     }
-    commits.each([&](const u64&, Commit*& c) {
+    commits.each([&](const unsigned long long&, Commit*& c) {
         int e = *refsExpected.find(c->id);
         if (e != c->refs && !bad) {
             bad = true;
@@ -344,7 +344,7 @@ bool Engine::checkInvariants(std::string& name, std::string& detail) {
                 scanRefs(x->text, folder, refs);
                 for (int r = 0; r < refs.size(); r++) {
                     DocGraph& G = refs[r].embed ? E2 : L2;
-                    u64 t = liveDocAt(refs[r].path);
+                    unsigned long long t = liveDocAt(refs[r].path);
                     if (t) G.bumpEdge(d->fileId, t, 1);
                     else G.bumpUnresolved(d->fileId, refs[r].path, 1);
                 }
@@ -379,7 +379,7 @@ bool Engine::checkInvariants(std::string& name, std::string& detail) {
             }
         }
     }
-    DynArray<u64> cyc;
+    DynArray<unsigned long long> cyc;
     if (embeds.findCycle(cyc)) {
         name = "embed-cycle";
         detail = cycleString(cyc);
@@ -394,7 +394,7 @@ bool Engine::checkInvariants(std::string& name, std::string& detail) {
         }
     });
     if (bad) return false;
-    for (u64 i = 0; i < block->size(); i++)
+    for (unsigned long long i = 0; i < block->size(); i++)
         if (block->counter(i) > 15) {
             name = "blocklist";
             detail = "counter " + std::to_string(i) + " above 15";
@@ -405,7 +405,7 @@ bool Engine::checkInvariants(std::string& name, std::string& detail) {
 
 // ------------------------------------------------------------ fuzzer
 // state = (state * 1103515245 + 12345) mod 2^31
-u64 Engine::fuzzNext() {
+unsigned long long Engine::fuzzNext() {
     fuzzState = (fuzzState * 1103515245ULL + 12345ULL) % 2147483648ULL;
     return fuzzState;
 }
@@ -552,7 +552,7 @@ void Engine::cmdFuzz(const std::string& seedS, const std::string& countS) {
     out = &nullOut;
     fuzzMode = true;
     fuzzFile = &file;
-    fuzzState = (u64)seed % 2147483648ULL;
+    fuzzState = (unsigned long long)seed % 2147483648ULL;
     const char* setup[2] = {"bporder 3", "check on"};  // B+ order 3 forces many splits and merges
     for (int i = 0; i < 2; i++) {
         file << setup[i] << "\n" << std::flush;

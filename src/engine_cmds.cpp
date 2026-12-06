@@ -39,7 +39,7 @@ struct LsEntry {
     std::string name;
     std::string ext;
     long size;
-    u64 mod;
+    unsigned long long mod;
 };
 static int g_lsKey = 0;  // 0 name, 1 modified, 2 size, 3 ext
 static bool g_lsDesc = false;
@@ -234,7 +234,7 @@ void Engine::cmdRestore(const std::string& arg) {
     registerSubtree(n);
     for (int i = 0; i < inside.size(); i++) rescanDocRefs(inside[i]);
     for (int i = 0; i < inside.size(); i++) resolvePending(pathOf(inside[i]->node), inside[i]->fileId);
-    DynArray<u64> cyc;
+    DynArray<unsigned long long> cyc;
     if (embeds.findCycle(cyc)) {
         std::string cs = cycleString(cyc);
         unregisterSubtree(n);
@@ -276,7 +276,7 @@ void Engine::cmdEmptyBin() {
 }
 
 // ------------------------------------------------------------ show, authors
-void Engine::showLines(Doc* d, int depth, DynArray<u64>& expanding) {
+void Engine::showLines(Doc* d, int depth, DynArray<unsigned long long>& expanding) {
     std::string indent((size_t)(4 * depth), ' ');
     std::string folder = pathOf(d->node->parent);
     int ln = 0;
@@ -289,7 +289,7 @@ void Engine::showLines(Doc* d, int depth, DynArray<u64>& expanding) {
         for (int i = 0; i < refs.size(); i++) {
             if (!refs[i].embed) continue;
             if (depth + 1 > 8) continue;  // nesting limited to 8 levels
-            u64 t = liveDocAt(refs[i].path);
+            unsigned long long t = liveDocAt(refs[i].path);
             if (!t) continue;
             bool busy = false;
             for (int j = 0; j < expanding.size(); j++)
@@ -307,7 +307,7 @@ void Engine::showLines(Doc* d, int depth, DynArray<u64>& expanding) {
 
 void Engine::cmdShow() {
     if (!cur) { err("no document is open"); return; }
-    DynArray<u64> expanding;
+    DynArray<unsigned long long> expanding;
     expanding.push(cur->fileId);
     showLines(cur, 0, expanding);
     Vertex* v = links.get(cur->fileId);
@@ -425,7 +425,7 @@ void Engine::cmdFork(const std::string& srcName, const std::string& name) {
         for (int i = 0; i < un.size(); i++) gs[g]->bumpUnresolved(d->fileId, un[i].path, un[i].count);
     }
     resolvePending(pathOf(d->node), d->fileId);
-    DynArray<u64> cyc;
+    DynArray<unsigned long long> cyc;
     if (embeds.findCycle(cyc)) {
         std::string cs = cycleString(cyc);
         paths.erase(pathOf(d->node));
@@ -453,9 +453,9 @@ void Engine::cmdCommon(const std::string& an, const std::string& bn) {
     if (!b) return;
     DynArray<Commit*> la, lb;
     stampAncestors(a->head, true, &la);
-    u64 sa = stampCounter;
+    unsigned long long sa = stampCounter;
     stampAncestors(b->head, false, &lb);
-    u64 sb = stampCounter;
+    unsigned long long sb = stampCounter;
     Commit* best = nullptr;
     for (int i = 0; i < lb.size(); i++) {
         Commit* c = lb[i];
@@ -514,7 +514,7 @@ void Engine::cmdSearch(const std::string& termIn) {
         index->collectPrefix(term, hits);
     }
     int matches = 0, docCount = 0;
-    u64 lastFile = 0;
+    unsigned long long lastFile = 0;
     for (int i = 0; i < hits.size(); i++) {
         Doc** dp = files.find(hits[i].file);
         if (!dp || (*dp)->binned) continue;  // binned documents filtered at query time
@@ -548,17 +548,17 @@ void Engine::cmdRelated(const std::string& hs) {
     if (!cur) { err("no document is open"); return; }
     // Breadth-first search along outgoing links with the ring queue.
     IdSet dist;
-    RingQueue<u64> q;
+    RingQueue<unsigned long long> q;
     dist.put(cur->fileId, 0);
     q.push(cur->fileId);
     while (!q.empty()) {
-        u64 u = q.pop();
+        unsigned long long u = q.pop();
         int du = *dist.find(u);
         if (du >= h) continue;
         Vertex* v = links.get(u);
         if (!v) continue;
         for (int i = 0; i < v->out.size(); i++) {
-            u64 w = v->out[i].other;
+            unsigned long long w = v->out[i].other;
             if (dist.has(w)) continue;
             dist.put(w, du + 1);
             q.push(w);

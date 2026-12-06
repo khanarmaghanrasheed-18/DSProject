@@ -5,39 +5,34 @@
 #pragma once
 #include <string>
 
-// Fixed-width unsigned types written with built-in types only
-// (unsigned long long is at least 64 bits, unsigned int is 32 bits on the
-// platforms this project targets; the static_asserts check this).
-typedef unsigned long long u64;
-typedef unsigned int u32;
-typedef unsigned char u8;
-static_assert(sizeof(u64) == 8, "u64 must be 64 bits");
-static_assert(sizeof(u32) == 4, "u32 must be 32 bits");
+// The 32-bit hashes of the specification rely on unsigned int wrapping
+// at 2^32; unsigned long long is at least 64 bits by the standard.
+static_assert(sizeof(unsigned int) == 4, "unsigned int must be 32 bits");
 
 // ---------------------------------------------------------------- hashing
 // FNV-1a 32 bit: start 2166136261, XOR the byte, multiply by 16777619.
-inline u32 fnv1a(const std::string& s) {
-    u32 h = 2166136261u;
+inline unsigned int fnv1a(const std::string& s) {
+    unsigned int h = 2166136261u;
     for (size_t i = 0; i < s.size(); i++) {
-        h ^= (u32)(unsigned char)s[i];
+        h ^= (unsigned int)(unsigned char)s[i];
         h *= 16777619u;
     }
     return h;
 }
 // djb2: start 5381, h = h * 33 + byte (32 bit).
-inline u32 djb2(const std::string& s) {
-    u32 h = 5381u;
-    for (size_t i = 0; i < s.size(); i++) h = h * 33u + (u32)(unsigned char)s[i];
+inline unsigned int djb2(const std::string& s) {
+    unsigned int h = 5381u;
+    for (size_t i = 0; i < s.size(); i++) h = h * 33u + (unsigned int)(unsigned char)s[i];
     return h;
 }
 // Integer keys: (id * 2654435761) mod 2^32.
-inline u32 hashId(u64 id) { return (u32)((id * 2654435761ULL) & 0xFFFFFFFFULL); }
+inline unsigned int hashId(unsigned long long id) { return (unsigned int)((id * 2654435761ULL) & 0xFFFFFFFFULL); }
 
 struct IdHash {
-    static u32 h(const u64& k) { return hashId(k); }
+    static unsigned int h(const unsigned long long& k) { return hashId(k); }
 };
 struct StrHash {
-    static u32 h(const std::string& k) { return fnv1a(k); }
+    static unsigned int h(const std::string& k) { return fnv1a(k); }
 };
 
 // ----------------------------------------------------------- dynamic array
@@ -208,7 +203,7 @@ class HashMap {
             while (x) {
                 Node* nx = x->next;
                 x->next = nullptr;
-                int idx = (int)(H::h(x->key) % (u32)newBuckets);
+                int idx = (int)(H::h(x->key) % (unsigned int)newBuckets);
                 if (tails[idx]) tails[idx]->next = x;
                 else nbk[idx] = x;
                 tails[idx] = x;
@@ -244,7 +239,7 @@ public:
     int size() const { return n; }
     int buckets() const { return nb; }
     V* find(const K& k) const {
-        Node* x = b[H::h(k) % (u32)nb];
+        Node* x = b[H::h(k) % (unsigned int)nb];
         while (x) {
             if (x->key == k) return &x->val;
             x = x->next;
@@ -254,7 +249,7 @@ public:
     bool has(const K& k) const { return find(k) != nullptr; }
     // Inserts or overwrites. Returns true when a new entry was created.
     bool put(const K& k, const V& v) {
-        int idx = (int)(H::h(k) % (u32)nb);
+        int idx = (int)(H::h(k) % (unsigned int)nb);
         Node* x = b[idx];
         Node* last = nullptr;
         while (x) {
@@ -273,7 +268,7 @@ public:
         return true;
     }
     bool erase(const K& k) {
-        int idx = (int)(H::h(k) % (u32)nb);
+        int idx = (int)(H::h(k) % (unsigned int)nb);
         Node* x = b[idx];
         Node* prev = nullptr;
         while (x) {
@@ -302,7 +297,7 @@ public:
     }
 };
 
-typedef HashMap<u64, int, IdHash> IdSet;          // exact set / small int map keyed by id
+typedef HashMap<unsigned long long, int, IdHash> IdSet;          // exact set / small int map keyed by id
 typedef HashMap<std::string, int, StrHash> StrSet; // exact set / small int map keyed by string
 
 // ------------------------------------------------------------ bounded heap

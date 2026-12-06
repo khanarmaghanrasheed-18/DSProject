@@ -7,7 +7,7 @@
 namespace {
 struct TouchInfo {
     bool deleted;
-    u64 prev;  // prevLineID of the target's DeleteLine
+    unsigned long long prev;  // prevLineID of the target's DeleteLine
 };
 struct MergeCounts {
     int applied = 0, skipped = 0, kept = 0, noted = 0;
@@ -26,9 +26,9 @@ void Engine::cmdMerge(const std::string& incName, const std::string& tgtName) {
     // LCA, with stampA = ancestors of the incoming head, stampB = of the target head.
     DynArray<Commit*> la, lb;
     stampAncestors(inc->head, true, &la);
-    u64 sInc = stampCounter;
+    unsigned long long sInc = stampCounter;
     stampAncestors(tgt->head, false, &lb);
-    u64 sTgt = stampCounter;
+    unsigned long long sTgt = stampCounter;
     Commit* lca = nullptr;
     for (int i = 0; i < lb.size(); i++) {
         Commit* c = lb[i];
@@ -44,7 +44,7 @@ void Engine::cmdMerge(const std::string& incName, const std::string& tgtName) {
     for (Commit* c = inc->head; c && c->stampB != sTgt; c = c->p1) incoming.push(c);
     // Target touched set: LineIDs edited or deleted on the target since it
     // diverged (first-parent chain until an ancestor of the incoming head).
-    HashMap<u64, TouchInfo, IdHash> touched;
+    HashMap<unsigned long long, TouchInfo, IdHash> touched;
     for (Commit* c = tgt->head; c && c->stampA != sInc; c = c->p1)
         for (int i = c->ops.size() - 1; i >= 0; i--) {
             const Op& op = c->ops.get(i);
@@ -65,7 +65,7 @@ void Engine::cmdMerge(const std::string& incName, const std::string& tgtName) {
     // (or at the end if that line is gone).
     auto reinsert = [&](const Op& in) {
         TouchInfo* ti = touched.find(in.line);
-        u64 prev = ti ? ti->prev : 0;
+        unsigned long long prev = ti ? ti->prev : 0;
         LineNode* anchor = nullptr;
         bool atEnd = false;
         if (prev != 0) {
@@ -114,7 +114,7 @@ void Engine::cmdMerge(const std::string& incName, const std::string& tgtName) {
     };
     // Prints both versions and reads keep / take / abort. Returns 1 keep,
     // 2 take, 0 abort.
-    auto ask = [&](u64 line, const char* kind, const std::string& curText, bool curDeleted,
+    auto ask = [&](unsigned long long line, const char* kind, const std::string& curText, bool curDeleted,
                    const std::string& incText, bool incDeleted) -> int {
         *out << "conflict on L" << line << " (" << kind << ")\n";
         *out << "current : " << (curDeleted ? std::string("(deleted)") : "\"" + curText + "\"") << "\n";

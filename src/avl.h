@@ -6,7 +6,7 @@
 #include "ds.h"
 
 struct LineNode {
-    u64 id;              // LineID
+    unsigned long long id;              // LineID
     std::string text;    // line text
     std::string author;  // author who last wrote the line
     LineNode* l;
@@ -281,16 +281,16 @@ private:
 // The text of a document: the AVL tree plus the LineID -> node hash map.
 struct TextState {
     LineTree tree;
-    HashMap<u64, LineNode*, IdHash> map;
+    HashMap<unsigned long long, LineNode*, IdHash> map;
 
     int lines() const { return tree.size(); }
-    LineNode* find(u64 id) const {
+    LineNode* find(unsigned long long id) const {
         LineNode** p = map.find(id);
         return p ? *p : nullptr;
     }
     // Inserts a line after the line anchorId (0 = top). Returns nullptr if the
     // anchor does not exist.
-    LineNode* insertAfterId(u64 id, u64 anchorId, const std::string& text, const std::string& author) {
+    LineNode* insertAfterId(unsigned long long id, unsigned long long anchorId, const std::string& text, const std::string& author) {
         LineNode* anchor = nullptr;
         if (anchorId != 0) {
             anchor = find(anchorId);
@@ -298,13 +298,13 @@ struct TextState {
         }
         return insertAfterNode(id, anchor, text, author);
     }
-    LineNode* insertAfterNode(u64 id, LineNode* anchor, const std::string& text, const std::string& author) {
+    LineNode* insertAfterNode(unsigned long long id, LineNode* anchor, const std::string& text, const std::string& author) {
         LineNode* n = new LineNode{id, text, author, nullptr, nullptr, nullptr, 1, 1};
         tree.insertAfter(anchor, n);
         map.put(id, n);
         return n;
     }
-    bool erase(u64 id) {
+    bool erase(unsigned long long id) {
         LineNode* n = find(id);
         if (!n) return false;
         tree.erase(n);
